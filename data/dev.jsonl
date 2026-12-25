@@ -1,0 +1,59 @@
+{"id": "5728f3724b864d1900165116", "question": "Who won the Nobel Prize in 1905?", "gold": ["Robert Koch"], "gold_passage": "Immune_system#3", "article": "Immune system"}
+{"id": "5726db5add62a815002e92d7", "question": "What term resulted from Dioscorides' book?", "gold": ["materia medica"], "gold_passage": "Pharmacy#3", "article": "Pharmacy"}
+{"id": "5725c604271a42140099d185", "question": "Who led the committee established by Seaman?", "gold": ["Nicholas E. Golovin"], "gold_passage": "Apollo_program#15", "article": "Apollo program"}
+{"id": "5726378238643c19005ad313", "question": "Who developed the same technology as Baran", "gold": ["Donald Davies"], "gold_passage": "Packet_switching#4", "article": "Packet switching"}
+{"id": "5730131c947a6a140053d056", "question": "Who has the Islamic Liberation Party attempted to assassinate?", "gold": ["political figures"], "gold_passage": "Islamism#24", "article": "Islamism"}
+{"id": "56de3ebc4396321400ee26e7", "question": "What was the name of Bohemond's nephew?", "gold": ["Tancred"], "gold_passage": "Normans#28", "article": "Normans"}
+{"id": "57286f373acd2414000df9db", "question": "Who was the 4th to rule the Yuan dynasty?", "gold": ["Buyantu Khan"], "gold_passage": "Yuan_dynasty#15", "article": "Yuan dynasty"}
+{"id": "57268882f1498d1400e8e307", "question": "What doctrine did the doctrine of the Principles of Geology successfully promote?", "gold": ["uniformitarianism"], "gold_passage": "Geology#24", "article": "Geology"}
+{"id": "57283e652ca10214002da167", "question": "Who often plays the Fourth Doctor in comedy parodies?", "gold": ["Jon Culshaw"], "gold_passage": "Doctor_Who#63", "article": "Doctor Who"}
+{"id": "57296f3caf94a219006aa3fc", "question": "What do Plastoglobuli exchange contents with?", "gold": ["the thylakoid network", "thylakoid network"], "gold_passage": "Chloroplast#35", "article": "Chloroplast"}
+{"id": "5727213c708984140094da38", "question": "Inspired by Shelley what was the name of Gandhi's doctrine?", "gold": ["Satyagraha"], "gold_passage": "Civil_disobedience#2", "article": "Civil disobedience"}
+{"id": "56d99179dc89441400fdb56c", "question": "How many games did the Panthers lose in the regular season before Super Bowl 50?", "gold": ["1", "one"], "gold_passage": "Super_Bowl_50#8", "article": "Super Bowl 50"}
+{"id": "5728f3724b864d1900165117", "question": "What did Robert Koch prove was the cause of infectious disease?", "gold": ["microorganisms"], "gold_passage": "Immune_system#3", "article": "Immune system"}
+{"id": "5726db5add62a815002e92d6", "question": "What is the name of the Latin translation of Dioscorides' book?", "gold": ["De Materia Medica"], "gold_passage": "Pharmacy#3", "article": "Pharmacy"}
+{"id": "5725d2ef271a42140099d255", "question": "What was the name of the upgraded Saturn I called?", "gold": ["S-IB", "Saturn IB"], "gold_passage": "Apollo_program#26", "article": "Apollo program"}
+{"id": "572634a789a1e219009ac56c", "question": "What does Packet switching contrast with", "gold": ["circuit switching"], "gold_passage": "Packet_switching#1", "article": "Packet switching"}
+{"id": "572fffb1b2c2fd14005686fd", "question": "What did Iqbal's Allahabad address inspire?", "gold": ["Pakistan movement", "the Pakistan movement"], "gold_passage": "Islamism#10", "article": "Islamism"}
+{"id": "56de0e25cffd8e1900b4b59c", "question": "Where was William Iron Arm's castle located?", "gold": ["Squillace"], "gold_passage": "Normans#9", "article": "Normans"}
+{"id": "57285ed5ff5b5019007da1b6", "question": "What is the Chinese name for the Yuan dynasty?", "gold": ["Yuán Cháo", "元朝"], "gold_passage": "Yuan_dynasty#0", "article": "Yuan dynasty"}
+{"id": "57265d08708984140094c399", "question": "What is another word for the Earth's upper mantle?", "gold": ["asthenosphere"], "gold_passage": "Geology#1", "article": "Geology"}
+{"id": "5728231fff5b5019007d9dd8", "question": "When was the debut of the 1983 special called The Five Doctors?", "gold": ["23 November"], "gold_passage": "Doctor_Who#43", "article": "Doctor Who"}
+{"id": "572969f51d046914007793e0", "question": "What is a Cairns replication intermediate?", "gold": ["a theta intermediary form", "theta intermediary form"], "gold_passage": "Chloroplast#22", "article": "Chloroplast"}
+{"id": "5728facd4b864d1900165174", "question": "What can sympathetic Jurors in cases with civil disobedients?", "gold": ["jury nullification", "nullification"], "gold_passage": "Civil_disobedience#22", "article": "Civil disobedience"}
+{"id": "56beb7fd3aeaaa14008c92b5", "question": "What Carolina player was injured in the NFC Championship Game?", "gold": ["Davis", "Thomas Davis", "Thomas Davis,"], "gold_passage": "Super_Bowl_50#17", "article": "Super Bowl 50"}
+{"id": "572a02483f37b3190047864c", "question": "What are two examples of nonself entities in accordance with Frank Burnet's theory?", "gold": ["pathogens, an allograft"], "gold_passage": "Immune_system#33", "article": "Immune system"}
+{"id": "5726da89dd62a815002e92b5", "question": "What type of professional is a Pharmacy Technician considered to be?", "gold": ["health care professional", "pharmacy health care"], "gold_passage": "Pharmacy#2", "article": "Pharmacy"}
+{"id": "5725d79e89a1e219009abf94", "question": "What did the LMP acronym stand for regarding the Block II launch positions?", "gold": ["Lunar Module Pilot"], "gold_passage": "Apollo_program#31", "article": "Apollo program"}
+{"id": "5725d52f89a1e219009abf78", "question": "Packet Switching contrast with what other principal", "gold": ["circuit switching"], "gold_passage": "Packet_switching#1", "article": "Packet switching"}
+{"id": "5730208fa23a5019007fcdee", "question": "What organization is devoted to Jihad against Israel?", "gold": ["HAMAS"], "gold_passage": "Islamism#25", "article": "Islamism"}
+{"id": "56dde27d9a695914005b9652", "question": "What part of France were the Normans located?", "gold": ["north", "the north"], "gold_passage": "Normans#5", "article": "Normans"}
+{"id": "5728804b4b864d1900164a4a", "question": "When did Zhu publish 'Jade Mirror of the Four Unknowns'?", "gold": ["1303"], "gold_passage": "Yuan_dynasty#33", "article": "Yuan dynasty"}
+{"id": "57266193dd62a815002e832a", "question": "What types of waves do seismologists use to image the interior of the Earth?", "gold": ["seismic", "seismic waves"], "gold_passage": "Geology#3", "article": "Geology"}
+{"id": "57283a392ca10214002da11b", "question": "What year did Doctor Who win a Peabody award?", "gold": ["2013"], "gold_passage": "Doctor_Who#59", "article": "Doctor Who"}
+{"id": "5729784b1d046914007794c9", "question": "What do FtsZ1 and FtsZ2 combine into?", "gold": ["filaments"], "gold_passage": "Chloroplast#59", "article": "Chloroplast"}
+{"id": "5728eef92ca10214002daab4", "question": "Which famous Indian took a plea and put himself at the mercy of the courts?", "gold": ["Gan", "Mohandas Gandhi"], "gold_passage": "Civil_disobedience#20", "article": "Civil disobedience"}
+{"id": "56d7261e0d65d214001983e0", "question": "Early in the fourth quarter, The Broncos drove to what yard line of the Panthers?", "gold": ["41", "41-yard line."], "gold_passage": "Super_Bowl_50#50", "article": "Super Bowl 50"}
+{"id": "572a0a686aef0514001551ee", "question": "Under Elie Metchnikoff's cellular theory, what cells were responsible for immune response?", "gold": ["phagocytes"], "gold_passage": "Immune_system#40", "article": "Immune system"}
+{"id": "5726deed5951b619008f80c7", "question": "What is the medieval Esteve Pharmacy used as at present?", "gold": ["a museum", "museum"], "gold_passage": "Pharmacy#6", "article": "Pharmacy"}
+{"id": "5725c604271a42140099d188", "question": "Who was hired to be the deputy director of the Office of Manned Space Flight?", "gold": [", Joseph Shea", "Joseph Shea", "Joseph Shea,"], "gold_passage": "Apollo_program#15", "article": "Apollo program"}
+{"id": "5726378238643c19005ad314", "question": "What did Davies call the System", "gold": ["packet switching"], "gold_passage": "Packet_switching#4", "article": "Packet switching"}
+{"id": "572ffd9e04bcaa1900d76fca", "question": "Conservative Islam classifies Muslims who follow Shia interpretation as what?", "gold": ["infidels"], "gold_passage": "Islamism#7", "article": "Islamism"}
+{"id": "56de48f34396321400ee2771", "question": "What group bought Cyprus after the Norman conquest?", "gold": ["Knights Templar", "the Knights Templar"], "gold_passage": "Normans#33", "article": "Normans"}
+{"id": "5728705c2ca10214002da35d", "question": "Who was thought to have killed Tugh Temur?", "gold": ["El Temür"], "gold_passage": "Yuan_dynasty#17", "article": "Yuan dynasty"}
+{"id": "57265f605951b619008f70dd", "question": "What type of fault boundary is defined by having widespread powerful earthquakes, as in the state of California?", "gold": ["Transform", "Transform boundaries"], "gold_passage": "Geology#2", "article": "Geology"}
+{"id": "57280f0d3acd2414000df35f", "question": "In what episode did Doctor Who acknowledge having had a brother?", "gold": ["Smith and Jones"], "gold_passage": "Doctor_Who#26", "article": "Doctor Who"}
+{"id": "572963876aef051400154dd3", "question": "What are Apicomplexans a type of?", "gold": ["chromalveolates"], "gold_passage": "Chloroplast#12", "article": "Chloroplast"}
+{"id": "572812e74b864d19001643d1", "question": "What did Thoreau ask a public figure the taxman to do?", "gold": ["Resign", "refusal to pay"], "gold_passage": "Civil_disobedience#6", "article": "Civil disobedience"}
+{"id": "56d6fea90d65d214001982b0", "question": "Which linebacker led the Broncos in tackles?", "gold": ["Brandon Marshall", "Marshall"], "gold_passage": "Super_Bowl_50#14", "article": "Super Bowl 50"}
+{"id": "5726f8abf1498d1400e8f169", "question": "Who discovered the Yellow Fever virus?", "gold": ["Walter Reed", "Walter Reed."], "gold_passage": "Immune_system#3", "article": "Immune system"}
+{"id": "5726db5add62a815002e92d4", "question": "Who was a man studying medicinal applicants of plants in Ancient Greece?", "gold": ["Diocles of Carystus"], "gold_passage": "Pharmacy#3", "article": "Pharmacy"}
+{"id": "5725e28f38643c19005ace23", "question": "What type of Saturn was originally going to be used for Apollo 8?", "gold": ["Saturn V", "V", "two Saturn IBs"], "gold_passage": "Apollo_program#42", "article": "Apollo program"}
+{"id": "57302cd004bcaa1900d772d7", "question": "When did ISIL pledge allegiance to al-Qaeda?", "gold": ["2004"], "gold_passage": "Islamism#34", "article": "Islamism"}
+{"id": "56de4a89cffd8e1900b4b7bd", "question": "What is the Norman architecture idiom?", "gold": ["Romanesque"], "gold_passage": "Normans#37", "article": "Normans"}
+{"id": "572885c44b864d1900164a7a", "question": "Where was the Central Secretariat based?", "gold": ["Khanbaliq"], "gold_passage": "Yuan_dynasty#46", "article": "Yuan dynasty"}
+{"id": "57267640f1498d1400e8e074", "question": "The Hawaiian Islands are made up almost entirely of what?", "gold": ["layered basaltic lava flows"], "gold_passage": "Geology#13", "article": "Geology"}
+{"id": "572801823acd2414000df1ff", "question": "In what year did \"The Eleventh Hour\" play?", "gold": ["2010"], "gold_passage": "Doctor_Who#15", "article": "Doctor Who"}
+{"id": "572966626aef051400154e12", "question": "What is the chloroplast of Dinophysis?", "gold": ["a phycobilin-containing chloroplast", "phycobilin-containing", "phycobilin-containing chloroplast"], "gold_passage": "Chloroplast#16", "article": "Chloroplast"}
+{"id": "572822233acd2414000df556", "question": "What did the Jewish people do so pagan items wouldn't be in the temple of Jerusalem?", "gold": ["gathered in the streets"], "gold_passage": "Civil_disobedience#11", "article": "Civil disobedience"}
+{"id": "56beab833aeaaa14008c91d3", "question": "How many solo tackles did Von Miller make at Super Bowl 50?", "gold": ["five", "five solo tackles"], "gold_passage": "Super_Bowl_50#2", "article": "Super Bowl 50"}
