@@ -35,19 +35,25 @@ Full reports: [`results/heldout`](results/heldout/report.md) and [`results/heldo
 Python 3.11 or later. Run these inside the project folder.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+cp .env.example .env             # Windows: copy .env.example .env
 ```
 
-Choose a language model:
+Settings are read from `.env`. As copied, it uses a free open model on your own machine (3 GB download), with the settings behind the results above. To use Claude instead, set `AEGIS_PROVIDER=anthropic`, then run `ant auth login` or set `ANTHROPIC_API_KEY` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 
-```bash
-# Free open model on your own machine (3 GB download). These are the settings used for the results above.
-export AEGIS_PROVIDER=local AEGIS_LABELER=nli
+## Keep a history in Supabase (optional)
 
-# Or Claude, the default
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-```
+Every check made in the demo page or the API can be saved to a Supabase database. The demo page then lists the 20 most recent under **History**.
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard).
+2. Open its **SQL Editor**, paste in [`supabase/migrations/20261225142000_create_checks.sql`](supabase/migrations/20261225142000_create_checks.sql) and run it.
+3. In `.env`, set `SUPABASE_URL` to the project's address, and `SUPABASE_SECRET_KEY` to the secret key (`sb_secret_...`) from **Settings > API Keys**.
+
+The secret key gives full access to the database. It belongs only in `.env`, which git ignores. The table has row level security on and no policies, so the publishable key cannot read or write it. Anyone who can open the demo page can see its history, so add a sign-in before sharing the page.
+
+If Supabase cannot be reached, checks still work but are not saved.
 
 ## Run
 
@@ -72,7 +78,7 @@ Point `AEGIS_CORPUS` at a folder of `.txt` and `.md` files, or at a `.jsonl` fil
 
 ## Settings
 
-Each is an environment variable. Defaults are in `aegis/config.py`.
+Set these in `.env` or as environment variables. Defaults are in `aegis/config.py`.
 
 | Variable | Meaning |
 |---|---|
@@ -117,6 +123,7 @@ With Claude, the evaluation makes paid API calls. Try `--limit 10` first and rea
 aegis/        pipeline, retrieval, labeling, model providers
 evaluation/   data preparation, runner, scoring
 data/         documents and question splits
+supabase/     database table for the history
 results/      saved runs
 api.py        FastAPI service
 app.py        Streamlit page
