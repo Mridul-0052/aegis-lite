@@ -43,7 +43,14 @@ def show_check() -> None:
     before.text(result.original_answer)
     after.subheader("After")
     after.text(result.final_answer)
-    if not result.edits:
+    if result.edits:
+        sources = {p.id: p.text for p in aegis.retriever.passages}
+        st.subheader("Corrections")
+        for edit in result.edits:
+            with st.expander(f"{edit.before} → {edit.after}"):
+                st.caption(f"Source: {edit.evidence_id}")
+                st.text(sources[edit.evidence_id])
+    else:
         st.info("No sentence was changed.")
 
     st.subheader("Claims")
@@ -67,7 +74,8 @@ def show_results() -> None:
     if not runs:
         st.info("No evaluation has been run yet. See the README.")
         return
-    name = st.selectbox("Run", list(runs))
+    names = list(runs)
+    name = st.selectbox("Run", names, index=names.index("heldout") if "heldout" in names else 0)
     m = json.loads(runs[name].read_text())
     before, after, grounded = st.columns(3)
     before.metric("Before verification", f"{m['accuracy_before']:.1%}")

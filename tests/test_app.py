@@ -23,4 +23,5 @@ def test_page_checks_an_answer(monkeypatch, retriever):
     page.button[0].click().run()
     assert not page.exception
     assert "It was completed in 1889." in [t.value for t in page.text]
-    assert "Contradicted" in page.expander[0].label
+    assert "1899. → It was completed in 1889." in page.expander[0].label
+    assert "Contradicted" in page.expander[1].label
