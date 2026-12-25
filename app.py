@@ -5,6 +5,7 @@ import json
 import streamlit as st
 
 from aegis.config import ROOT, Settings
+from aegis.history import History, HistoryError, build_history
 from aegis.llm import LLMError
 from aegis.pipeline import Aegis
 from aegis.schemas import Label
@@ -19,6 +20,11 @@ st.caption("Checks each factual claim in an AI answer against documents, and cor
 @st.cache_resource(show_spinner="Loading models and documents")
 def load() -> Aegis:
     return Aegis.from_settings(Settings.from_env())
+
+
+@st.cache_resource
+def load_history() -> History | None:
+    return build_history()
 
 
 def show_check() -> None:
@@ -37,6 +43,11 @@ def show_check() -> None:
     except LLMError as error:
         st.error(str(error))
         return
+    if history := load_history():
+        try:
+            history.save(result, aegis.llm.name)
+        except HistoryError as error:
+            st.warning(f"This check was not saved. {error}")
 
     before, after = st.columns(2)
     before.subheader("Before")
@@ -84,8 +95,33 @@ def show_results() -> None:
     st.markdown((runs[name].parent / "report.md").read_text())
 
 
-check, results = st.tabs(["Check an answer", "Evaluation results"])
+def show_history() -> None:
+    history = load_history()
+    if history is None:
+        st.info("Connect a Supabase database to keep a history of checks. See the README.")
+        return
+    try:
+        rows = history.recent()
+    except HistoryError as error:
+        st.error(str(error))
+        return
+    if not rows:
+        st.info("No checks saved yet.")
+    for row in rows:
+        flagged = sum(c["label"] != Label.SUPPORTED.value for c in row["claims"])
+        with st.expander(f"{row['created_at'][:16].replace('T', ' ')} UTC: {row['question']}"):
+            before, after = st.columns(2)
+            before.caption("Before")
+            before.text(row["original_answer"])
+            after.caption("After")
+            after.text(row["final_answer"])
+            st.caption(f"Claims: {len(row['claims'])}. Flagged: {flagged}. {row['model']}, {row['seconds']:.1f} s")
+
+
+check, past, results = st.tabs(["Check an answer", "History", "Evaluation results"])
 with check:
     show_check()
+with past:
+    show_history()
 with results:
     show_results()

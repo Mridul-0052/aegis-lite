@@ -38,6 +38,13 @@ class ScriptedLLM(LLM):
         return schema.model_validate(self.replies.pop(0)), usage
 
 
+@pytest.fixture(autouse=True)
+def no_database(monkeypatch):
+    """Keep tests away from a real database configured in .env."""
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
+
+
 @pytest.fixture
 def passages():
     return [
