@@ -2,6 +2,8 @@
 
 Checks an AI answer against documents, one factual claim at a time, and corrects only the claims that fail. An evaluation on held-out questions measures whether that makes the answers better.
 
+**[Try the live app](https://aegis-lite-mridul.streamlit.app)**. It sleeps when nobody has used it for a while, so the first check can take a few minutes.
+
 ![The demo page correcting a wrong answer](docs/demo.png)
 
 ## How it works
