@@ -7,6 +7,7 @@ object with the tokens it used. Add a provider by subclassing ``LLM``.
 from __future__ import annotations
 
 import json
+import re
 from abc import ABC, abstractmethod
 from typing import TypeVar
 
@@ -118,6 +119,40 @@ class LocalLLM(LLM):
         return parse_json(text, schema), usage
 
 
+class OpenVinoLLM(LLM):
+    """The same open model compressed to 4 bits, for small servers without a GPU."""
+
+    def __init__(self, model: str, max_new_tokens: int = 800):
+        import openvino_genai
+        import xgrammar
+        from huggingface_hub import snapshot_download
+
+        self.name = model
+        self.max_new_tokens = max_new_tokens
+        self._genai = openvino_genai
+        self._xgrammar = xgrammar
+        self._pipeline = openvino_genai.LLMPipeline(snapshot_download(model), "CPU")
+
+    def complete(self, system: str, user: str, schema: type[T]) -> tuple[T, Usage]:
+        history = self._genai.ChatHistory()
+        history.append({"role": "system", "content": f"{system}\nReply with one JSON object and nothing else."})
+        history.append({"role": "user", "content": user})
+        config = self._genai.GenerationConfig()
+        config.max_new_tokens = self.max_new_tokens
+        config.do_sample = False
+        # Passed as a grammar because a plain schema allows endless blanks between fields,
+        # and this model sometimes wrote nothing else.
+        grammar = str(self._xgrammar.Grammar.from_json_schema(schema, any_whitespace=False))
+        grammar = re.sub(r"\{(\d+), -1\}", r"{\1,}", grammar)  # "no upper limit", as OpenVINO writes it
+        config.structured_output_config = self._genai.StructuredOutputConfig(grammar=grammar)
+        result = self._pipeline.generate(history, config)
+        metrics = result.perf_metrics
+        usage = Usage(
+            calls=1, input_tokens=metrics.get_num_input_tokens(), output_tokens=metrics.get_num_generated_tokens()
+        )
+        return parse_json(result.texts[0], schema), usage
+
+
 def parse_json(text: str, schema: type[T]) -> T:
     """Read the first JSON object in ``text``, ignoring code fences and chatter."""
     start = text.find("{")
@@ -135,4 +170,6 @@ def build_llm(settings: Settings) -> LLM:
         return AnthropicLLM(settings.model, settings.effort)
     if settings.provider == "local":
         return LocalLLM(settings.local_model)
-    raise ValueError(f"Unknown provider {settings.provider!r}. Use 'anthropic' or 'local'.")
+    if settings.provider == "openvino":
+        return OpenVinoLLM(settings.openvino_model)
+    raise ValueError(f"Unknown provider {settings.provider!r}. Use 'anthropic', 'local' or 'openvino'.")
