@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal, Protocol
 
 import numpy as np
@@ -67,6 +68,11 @@ class LLMLabeler:
         return checked, usage
 
 
+def with_question(question: str, statement: str) -> str:
+    """How the trained checker reads a statement: as an answer to a question."""
+    return f"{question} {statement}"
+
+
 def windows(passage: Passage) -> list[str]:
     """Single sentences and neighbouring pairs, each with the passage title for context.
 
@@ -75,32 +81,41 @@ def windows(passage: Passage) -> list[str]:
     """
     sentences = split_sentences(passage.text) or [passage.text]
     pairs = [" ".join(pair) for pair in zip(sentences, sentences[1:])]
-    return [f"{passage.title}. {text}" if passage.title else text for text in sentences + pairs]
+    return [passage.model_copy(update={"text": text}).titled() for text in sentences + pairs]
 
 
 class NLILabeler:
-    """A small natural language inference cross-encoder. No LLM call, so fast and free."""
+    """Small natural language inference cross-encoders. No LLM call, so fast and free.
 
-    def __init__(self, model, support_threshold: float, contradict_threshold: float):
-        self.model = model
+    The published model judges whether a window backs a statement. The trained one
+    judges whether it backs the statement as an answer to the claim's question. A
+    label needs both, because on the practice claims each let through mistakes that
+    the other caught.
+    """
+
+    def __init__(self, published, support_threshold: float, contradict_threshold: float, trained=None):
+        self.published = published
+        self.trained = trained
         self.support_threshold = support_threshold
         self.contradict_threshold = contradict_threshold
-        names = {name.lower(): int(i) for i, name in model.config.id2label.items()}
-        self._entail, self._contradict = names["entailment"], names["contradiction"]
 
     def label(self, claims: list[Claim], evidence: list[list[Passage]]) -> tuple[list[CheckedClaim], Usage]:
         return [self._label_one(claim, passages) for claim, passages in zip(claims, evidence)], Usage()
 
     def _label_one(self, claim: Claim, passages: list[Passage]) -> CheckedClaim:
         premises = [(i, text) for i, passage in enumerate(passages) for text in windows(passage)]
-        logits = np.asarray(
-            self.model.predict([(text, claim.text) for _, text in premises], show_progress_bar=False), dtype="float64"
-        )
-        exp = np.exp(logits - logits.max(axis=1, keepdims=True))
-        probabilities = exp / exp.sum(axis=1, keepdims=True)
-        support = probabilities[:, self._entail]
+        support, contradict = entail_and_contradict(self.published, [(text, claim.text) for _, text in premises])
         # Off-topic text often scores as a contradiction, so only the closest passage may contradict.
-        contradict = np.where([i == 0 for i, _ in premises], probabilities[:, self._contradict], 0.0)
+        contradict[[i != 0 for i, _ in premises]] = 0.0
+
+        if self.trained:
+            # Scores are multiplied, so a window that already fails cannot recover and is skipped.
+            open_ = np.flatnonzero((support >= self.support_threshold) | (contradict >= self.contradict_threshold))
+            if open_.size:
+                statement = with_question(claim.question, claim.text)
+                agree = entail_and_contradict(self.trained, [(premises[i][1], statement) for i in open_])
+                support[open_] *= agree[0]
+                contradict[open_] *= agree[1]
 
         if support.max() >= self.support_threshold:
             label, best, confidence = Label.SUPPORTED, int(support.argmax()), support.max()
@@ -117,12 +132,34 @@ class NLILabeler:
         )
 
 
+def entail_and_contradict(model, pairs: list[tuple[str, str]]) -> tuple[np.ndarray, np.ndarray]:
+    logits = np.asarray(model.predict(pairs, batch_size=4, show_progress_bar=False), dtype="float64")
+    exp = np.exp(logits - logits.max(axis=1, keepdims=True))
+    probabilities = exp / exp.sum(axis=1, keepdims=True)
+    column = {name.lower(): int(i) for i, name in model.config.id2label.items()}
+    return probabilities[:, column["entailment"]].copy(), probabilities[:, column["contradiction"]].copy()
+
+
+def load_trained(published, weights: str):
+    """Rebuild the trained checker from the published one. Only the changes are stored."""
+    import copy
+
+    from .weights import apply_changes
+
+    embeddings = published.model.base_model.embeddings
+    # Training left the word embeddings alone, so both models share them in memory.
+    trained = copy.deepcopy(published, {id(embeddings): embeddings})
+    apply_changes(trained.model, Path(weights))
+    return trained
+
+
 def build_labeler(settings: Settings, llm: LLM) -> Labeler:
     if settings.labeler == "llm":
         return LLMLabeler(llm)
     if settings.labeler == "nli":
         from sentence_transformers import CrossEncoder
 
-        model = CrossEncoder(settings.nli_model)
-        return NLILabeler(model, settings.support_threshold, settings.contradict_threshold)
+        published = CrossEncoder(settings.nli_model)
+        trained = load_trained(published, settings.checker_weights) if settings.checker_weights else None
+        return NLILabeler(published, settings.support_threshold, settings.contradict_threshold, trained)
     raise ValueError(f"Unknown labeler {settings.labeler!r}. Use 'llm' or 'nli'.")

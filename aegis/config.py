@@ -14,9 +14,10 @@ load_dotenv(ROOT / ".env")
 
 @dataclass(frozen=True)
 class Settings:
-    provider: str = "anthropic"  # "anthropic" or "local"
+    provider: str = "anthropic"  # "anthropic", "local" or "openvino"
     model: str = "claude-opus-5-6"
     local_model: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    openvino_model: str = "OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov"
     effort: str = "low"  # Claude only
 
     embedder: str = "sentence-transformers/all-MiniLM-L6-v2"
@@ -25,8 +26,13 @@ class Settings:
 
     labeler: str = "llm"  # "llm" or "nli"
     nli_model: str = "cross-encoder/nli-deberta-v3-small"
-    support_threshold: float = 0.9
-    contradict_threshold: float = 0.9
+    # Trained changes to nli_model, from training/. Leave empty to use nli_model
+    # alone, with thresholds of 0.9.
+    checker_weights: str = str(ROOT / "models" / "checker")
+    support_threshold: float = 0.5
+    contradict_threshold: float = 0.5
+
+    max_wait_seconds: float = 120.0  # how long a request waits for others to finish
 
     @classmethod
     def from_env(cls) -> "Settings":

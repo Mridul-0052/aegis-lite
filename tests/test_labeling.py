@@ -39,6 +39,23 @@ def test_nli_label(texts, expected):
     assert label(*texts) == expected
 
 
+@pytest.mark.parametrize(
+    "trained_says, expected",
+    [([0, 5, 0], Label.SUPPORTED), ([0, 0, 5], Label.INSUFFICIENT), ([5, 0, 0], Label.INSUFFICIENT)],
+)
+def test_support_needs_both_checkers(trained_says, expected):
+    class Trained(FakeNLI):
+        def predict(self, pairs, **kwargs):
+            assert pairs == [("e", "x? x")]  # reads the question, and only windows still in play
+            return np.array([trained_says], dtype=float)
+
+    labeler = NLILabeler(FakeNLI(), 0.5, 0.5, Trained())
+    [checked], _ = labeler.label(
+        [Claim(text="x", question="x?", sentence=0)], [[Passage(id="1", text="n"), Passage(id="2", text="e")]]
+    )
+    assert checked.label is expected
+
+
 def test_windows_are_sentences_and_pairs_with_the_title():
     passage = Passage(id="1", title="T", text="One. Two. Three.")
     assert windows(passage) == ["T. One.", "T. Two.", "T. Three.", "T. One. Two.", "T. Two. Three."]

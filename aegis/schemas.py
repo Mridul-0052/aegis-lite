@@ -17,6 +17,9 @@ class Passage(BaseModel):
     text: str
     score: float = 0.0
 
+    def titled(self) -> str:
+        return f"{self.title}. {self.text}" if self.title else self.text
+
 
 class Claim(BaseModel):
     text: str
