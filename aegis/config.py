@@ -15,6 +15,9 @@ load_dotenv(ROOT / ".env")
 @dataclass(frozen=True)
 class Settings:
     provider: str = "anthropic"  # "anthropic", "local" or "openvino"
+    # Providers that visitors of the page may switch between, separated by commas. Empty
+    # means only the one above. Every visitor's Claude checks are charged to your key.
+    providers: str = ""
     model: str = "claude-opus-5-6"
     local_model: str = "Qwen/Qwen2.5-1.5B-Instruct"
     openvino_model: str = "OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov"
@@ -33,6 +36,13 @@ class Settings:
     contradict_threshold: float = 0.5
 
     max_wait_seconds: float = 120.0  # how long a request waits for others to finish
+
+    @property
+    def enabled_providers(self) -> set[str]:
+        return {name.strip() for name in self.providers.split(",") if name.strip()} | {self.provider}
+
+    def model_of(self, provider: str) -> str:
+        return {"anthropic": self.model, "local": self.local_model, "openvino": self.openvino_model}[provider]
 
     @classmethod
     def from_env(cls) -> "Settings":

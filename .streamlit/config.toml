@@ -1,7 +1,21 @@
+[client]
+toolbarMode = "viewer"
+
 [theme]
 base = "dark"
-primaryColor = "#4f8cff"
-backgroundColor = "#0e131b"
-secondaryBackgroundColor = "#18202c"
-textColor = "#e8edf5"
-borderColor = "#2d3748"
+primaryColor = "#3b82f6"
+backgroundColor = "#0b111e"
+secondaryBackgroundColor = "#111a2c"
+textColor = "#e6edf7"
+linkColor = "#5cc8ee"
+borderColor = "#25324a"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFontSizes = ["2.125rem", "1.375rem", "1.125rem"]
+headingFontWeights = [650, 600, 600]
+
+[theme.sidebar]
+backgroundColor = "#0e1627"
+secondaryBackgroundColor = "#16213a"
+borderColor = "#25324a"

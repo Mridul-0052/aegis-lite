@@ -14,24 +14,27 @@ class HistoryError(RuntimeError):
     """The database could not be reached or refused the request."""
 
 
+def to_row(result: Verification, model: str) -> dict[str, Any]:
+    return {
+        "question": result.question,
+        "original_answer": result.original_answer,
+        "final_answer": result.final_answer,
+        # Passage texts are already in the document set, so only their ids are stored.
+        "claims": [c.model_dump(mode="json", exclude={"passages"}) for c in result.claims],
+        "edits": [e.model_dump() for e in result.edits],
+        "rejected_edits": [e.model_dump() for e in result.rejected_edits],
+        "model": model,
+        "seconds": sum(result.seconds.values()),
+        "cost_usd": result.usage.cost_usd,
+    }
+
+
 class History:
     def __init__(self, client: Any):
         self.client = client
 
     def save(self, result: Verification, model: str, visitor: str | None = None) -> None:
-        row = {
-            "visitor": visitor,
-            "question": result.question,
-            "original_answer": result.original_answer,
-            "final_answer": result.final_answer,
-            # Passage texts are already in the document set, so only their ids are stored.
-            "claims": [c.model_dump(mode="json", exclude={"passages"}) for c in result.claims],
-            "edits": [e.model_dump() for e in result.edits],
-            "rejected_edits": [e.model_dump() for e in result.rejected_edits],
-            "model": model,
-            "seconds": sum(result.seconds.values()),
-            "cost_usd": result.usage.cost_usd,
-        }
+        row = {"visitor": visitor, **to_row(result, model)}
         self._run(self.client.table(TABLE).insert(row, returning="minimal"))
 
     def recent(self, visitor: str, limit: int = 20) -> list[dict]:

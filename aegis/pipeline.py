@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 
 from pydantic import BaseModel
@@ -102,12 +102,21 @@ class Aegis:
         result, usage = self.llm.complete(GROUNDED_SYSTEM, prompt, Answer)
         return result.answer.strip(), usage
 
-    def verify(self, question: str, answer: str) -> Verification:
+    def verify(
+        self,
+        question: str,
+        answer: str,
+        top_k: int | None = None,
+        on_stage: Callable[[str], None] = lambda stage: None,
+    ) -> Verification:
+        """Check an answer. ``on_stage`` is called with the name of each stage as it starts."""
+        top_k = top_k or self.top_k
         usage = Usage()
         seconds: dict[str, float] = {}
 
         @contextmanager
         def timed(stage: str) -> Iterator[None]:
+            on_stage(stage)
             start = time.perf_counter()
             yield
             seconds[stage] = seconds.get(stage, 0.0) + time.perf_counter() - start
@@ -116,7 +125,7 @@ class Aegis:
         with timed("extract"):
             claims = self._extract(question, sentences, usage)
         with timed("retrieve"):
-            evidence = [self.retriever.search(f"{question} {c.text}", self.top_k) for c in claims]
+            evidence = [self.retriever.search(f"{question} {c.text}", top_k) for c in claims]
         with timed("label"):
             checked = self._label(claims, evidence, usage)
         flagged = [c for c in checked if c.label is not Label.SUPPORTED]
@@ -124,7 +133,7 @@ class Aegis:
         rejected: list[RejectedEdit] = []
         if any(c.label is not Label.SUPPORTED for c in checked):
             with timed("correct"):
-                edits, rejected = self._correct(question, checked, usage)
+                edits, rejected = self._correct(question, checked, top_k, usage)
         final = apply_edits(answer, sentences, checked, edits)
         return Verification(
             question=question,
@@ -153,7 +162,7 @@ class Aegis:
         return checked
 
     def _correct(
-        self, question: str, checked: list[CheckedClaim], usage: Usage
+        self, question: str, checked: list[CheckedClaim], top_k: int, usage: Usage
     ) -> tuple[list[Edit], list[RejectedEdit]]:
         """Look up what the documents say for each flagged claim.
 
@@ -164,7 +173,7 @@ class Aegis:
         for claim in checked:
             if claim.label is Label.SUPPORTED:
                 continue
-            passages = self.retriever.search(f"{question} {claim.question}", self.top_k)
+            passages = self.retriever.search(f"{question} {claim.question}", top_k)
             prompt = f"Passages:\n{format_passages(passages)}\n\nQuestion: {claim.question}"
             finding, used = self.llm.complete(FIND_SYSTEM, prompt, Finding)
             add_usage(usage, used)

@@ -4,7 +4,9 @@ Checks an AI answer against documents, one factual claim at a time, and corrects
 
 **[Try the live app](https://aegis-lite-mridul.streamlit.app)**. It sleeps when nobody has used it for a while, so the first check can take a few minutes.
 
-![The demo page correcting a wrong answer](docs/demo.png)
+![The dashboard correcting two claims in an answer about Nikola Tesla](docs/demo.png)
+
+The dashboard shows the original and corrected answers side by side, a status for every claim with the passages behind it, a history of your checks, and the test results below.
 
 ## How it works
 
@@ -69,7 +71,7 @@ Settings are read from `.env`. As copied, it uses a free open model on your own 
 
 ## Keep a history in Supabase (optional)
 
-Every check made in the demo page or the API can be saved to a Supabase database. The demo page then lists a visitor's own checks under **History**.
+Every check made in the demo page or the API can be saved to a Supabase database. The page lists a visitor's own checks under **Verification History**. Without a database, it keeps them until the page is closed.
 
 1. Create a project at [supabase.com](https://supabase.com/dashboard).
 2. Open its **SQL Editor** and run the files in [`supabase/migrations`](supabase/migrations) in order of their names.
@@ -91,6 +93,8 @@ pytest                          # tests, no model or key needed
 curl localhost:8000/verify -H 'content-type: application/json' \
   -d '{"question": "What was the name of Bohemond'"'"'s nephew?", "answer": "Hannibal"}'
 ```
+
+The sidebar can switch between models. By default only `AEGIS_PROVIDER` is enabled. To offer more, list them in `AEGIS_PROVIDERS`, for example `openvino,anthropic`. Checks with Claude are charged to your API key, whoever makes them.
 
 The first start embeds the documents, which takes a minute or two. Later starts reuse the saved vectors.
 
@@ -177,7 +181,8 @@ data/         documents and question splits
 supabase/     database table for the history
 results/      saved runs
 api.py        FastAPI service
-app.py        Streamlit page
+app.py        Streamlit app: sidebar and navigation
+dashboard/    its pages: verify, history, evaluation, settings
 ```
 
 ## Data licence
