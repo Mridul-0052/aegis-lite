@@ -65,6 +65,7 @@ def summarise(rows: list[dict]) -> dict:
     broken = sum(b and not a for b, a in zip(before, after))
     low, high = bootstrap_ci([a - b for b, a in zip(before, after)])
     flagged = [any(c["label"] != "supported" for c in r["claims"]) for r in rows]
+    changed = [ok for ok, r in zip(after, rows) if r["original"] != r["final"]]
     labels = [c["label"] for r in rows for c in r["claims"]]
     verify_seconds = [r["verify_seconds"] for r in rows]
 
@@ -81,6 +82,8 @@ def summarise(rows: list[dict]) -> dict:
         "fix_rate": ratio(fixed, n - sum(before)),
         "false_correction_rate": ratio(broken, sum(before)),
         "right_answers_edited": sum(b and r["original"] != r["final"] for b, r in zip(before, rows)),
+        "answers_changed": len(changed),
+        "changed_answers_right": ratio(sum(changed), len(changed)),
         "flag_recall": ratio(sum(f and not b for f, b in zip(flagged, before)), n - sum(before)),
         "flag_precision": ratio(sum(f and not b for f, b in zip(flagged, before)), sum(flagged)),
         "false_flag_rate": ratio(sum(f and b for f, b in zip(flagged, before)), sum(before)),

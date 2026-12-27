@@ -1,0 +1,43 @@
+{
+  "questions": 176,
+  "accuracy_before": 0.8011363636363636,
+  "accuracy_after": 0.8238636363636364,
+  "accuracy_change": 0.022727272727272728,
+  "accuracy_change_ci95": [
+    0.005681818181818182,
+    0.045454545454545456
+  ],
+  "mcnemar_p": 0.125,
+  "accuracy_grounded": 0.8011363636363636,
+  "wrong_answers_fixed": 4,
+  "right_answers_broken": 0,
+  "fix_rate": 0.11428571428571428,
+  "false_correction_rate": 0.0,
+  "right_answers_edited": 6,
+  "answers_changed": 12,
+  "changed_answers_right": 0.8333333333333334,
+  "flag_recall": 0.37142857142857144,
+  "flag_precision": 0.4482758620689655,
+  "false_flag_rate": 0.11347517730496454,
+  "claims": {
+    "supported": 161,
+    "contradicted": 15,
+    "insufficient_evidence": 15
+  },
+  "answer_words_mean": {
+    "original": 13.619318181818182,
+    "final": 13.852272727272727,
+    "grounded": 13.619318181818182
+  },
+  "failed_verifications": 0,
+  "retrieval_hit_rate": 0.9204545454545454,
+  "answer_seconds_median": 3.614120271000047,
+  "verify_seconds_median": 4.164798392999728,
+  "verify_seconds_p95": 11.480299220000234,
+  "grounded_seconds_median": 3.614120271000047,
+  "answer_cost_mean_usd": 0.0,
+  "verify_cost_mean_usd": 0.0,
+  "grounded_cost_mean_usd": 0.0,
+  "answer_tokens_mean": 815.6818181818181,
+  "verify_tokens_mean": 485.1136363636364
+}

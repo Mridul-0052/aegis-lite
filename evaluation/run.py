@@ -1,6 +1,6 @@
 """Compare answers before and after verification.
 
-Usage: python -m evaluation.run --split dev --name my-run [--limit 40] [--answers-from other-run]
+Usage: python -m evaluation.run --split dev|heldout|test --name my-run [--limit 40] [--answers-from other-run]
        [--check grounded]
 
 Each question gives three answers: the model alone, the same answer after
@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from aegis.config import ROOT, Settings
@@ -88,10 +88,13 @@ def report(name: str, config: dict, metrics: dict) -> str:
     before = {"alone": "model alone", "grounded": "retrieval-augmented"}[config["check"]]
     low, high = metrics["accuracy_change_ci95"]
     words = metrics["answer_words_mean"]
-    model = settings["model"] if settings["provider"] == "anthropic" else settings["local_model"]
+    model = settings[{"anthropic": "model", "local": "local_model", "openvino": "openvino_model"}[settings["provider"]]]
+    checker = settings["labeler"]
+    if checker == "nli":
+        checker += ", trained" if settings.get("checker_weights") else ", as published"
     return f"""# {name}
 
-Split: {config['split']}. Questions: {metrics['questions']}. Model: {model}. Labeler: {settings['labeler']}.
+Split: {config['split']}. Questions: {metrics['questions']}. Model: {model}. Labeler: {checker}.
 
 | Measure | Value |
 |---|---|
@@ -102,6 +105,7 @@ Split: {config['split']}. Questions: {metrics['questions']}. Model: {model}. Lab
 | Accuracy, retrieval-augmented without verification | {pct(metrics['accuracy_grounded'])} |
 | Wrong answers fixed | {metrics['wrong_answers_fixed']} ({pct(metrics['fix_rate'])} of wrong answers) |
 | Right answers broken | {metrics['right_answers_broken']} (false correction rate {pct(metrics['false_correction_rate'])}) |
+| Answers changed | {metrics['answers_changed']}, of which right afterwards: {pct(metrics['changed_answers_right'])} |
 | Wrong answers flagged | {pct(metrics['flag_recall'])} |
 | Right answers flagged | {pct(metrics['false_flag_rate'])} |
 | Source passage retrieved | {pct(metrics['retrieval_hit_rate'])} |
@@ -115,7 +119,7 @@ Split: {config['split']}. Questions: {metrics['questions']}. Model: {model}. Lab
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--split", choices=["dev", "heldout"], required=True)
+    parser.add_argument("--split", choices=["dev", "heldout", "test"], required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--answers-from", help="Reuse the unverified answers of another run, to compare settings fairly")
@@ -123,9 +127,11 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = Settings.from_env()
+    if args.split == "test":  # Those articles have their own document set.
+        settings = replace(settings, corpus=str(ROOT / "data" / "corpus_test.jsonl"))
     folder = ROOT / "results" / args.name
     folder.mkdir(parents=True, exist_ok=True)
-    config = {"split": args.split, "check": args.check, "settings": asdict(settings) | {"corpus": Path(settings.corpus).name}}
+    config = {"split": args.split, "check": args.check, "settings": asdict(settings) | {"corpus": Path(settings.corpus).name, "checker_weights": Path(settings.checker_weights).name}}
     config_file = folder / "config.json"
     if config_file.exists() and json.loads(config_file.read_text()) != config:
         raise SystemExit(f"{folder} holds a run with other settings. Choose another --name.")
