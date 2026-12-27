@@ -5,6 +5,7 @@ import json
 import logging
 import sys
 import uuid
+from pathlib import Path
 
 import streamlit as st
 
@@ -114,7 +115,7 @@ def run_check(question: str, answer: str) -> None:
     st.session_state.result = result, {p.id: p for p in aegis.retriever.passages if p.id in used}
 
 
-def show_answers(before: str, after: str) -> None:
+def show_answers(before: str, after: str, confirmed: bool) -> None:
     old, new = mark_changes(before, after)
     st.html(
         f"""<style>
@@ -127,7 +128,7 @@ def show_answers(before: str, after: str) -> None:
         .answers .added {{ background: #1c5a3f; }}
         </style>
         <div class="answers"><div><h4>Original answer</h4><p>{old}</p></div>
-        <div><h4>Checked answer</h4><p>{new}</p></div></div>"""
+        <div><h4>{'Checked answer' if confirmed else 'Unchanged, not confirmed'}</h4><p>{new}</p></div></div>"""
     )
 
 
@@ -161,12 +162,15 @@ def show_result(result: Verification, sources: dict[str, Passage]) -> None:
     if result.edits:
         st.success("The documents did not back part of this answer, so it was corrected.", icon=":material/edit:")
     elif flagged:
-        st.warning("Part of this answer could not be confirmed, and no reliable correction was found. It was left as it is.")
+        st.warning(
+            "**Not confirmed.** The documents don't settle this answer, so it may be wrong. It was left as it is. "
+            "See the topics covered under How it works."
+        )
     elif result.claims:
         st.success("The documents back every claim, so nothing was changed.", icon=":material/check:")
     else:
         st.info("No factual claim was found in this answer.")
-    show_answers(result.original_answer, result.final_answer)
+    show_answers(result.original_answer, result.final_answer, bool(result.edits) or not flagged)
 
     if result.claims:
         st.subheader("Claims", anchor=False)
@@ -197,6 +201,16 @@ def show_results() -> None:
         st.markdown((runs[name].parent / "report.md").read_text())
 
 
+@st.cache_data
+def topics() -> list[str]:
+    """Article titles in the documents. Empty for a folder of plain files, whose names say little."""
+    path = Path(Settings.from_env().corpus)
+    if path.suffix != ".jsonl":
+        return []
+    rows = map(json.loads, path.read_text(encoding="utf-8").splitlines())
+    return sorted({row.get("title", "").replace("_", " ") for row in rows} - {""})
+
+
 def show_method() -> None:
     st.markdown(
         """1. **Answer.** A language model answers from memory, or you supply an answer.
@@ -205,9 +219,11 @@ def show_method() -> None:
 4. **Label.** Each claim is marked as supported, contradicted or lacking evidence.
 5. **Correct.** For each failed claim, the model looks up what the documents say. The new statement must pass the same check, or it is dropped.
 
-The documents are passages from 48 Wikipedia articles, so questions about other subjects usually end in "not enough evidence".
-The checker makes mistakes: it can miss a wrong claim, and some corrections are wrong."""
+It can only check what its documents cover. It also makes mistakes: it can miss a wrong claim, and some corrections are wrong."""
     )
+    if names := topics():
+        st.subheader("Topics covered", anchor=False)
+        st.text(", ".join(names))
 
 
 def show_history() -> None:
@@ -225,7 +241,7 @@ def show_history() -> None:
     for row in rows:
         flagged = sum(c["label"] != Label.SUPPORTED.value for c in row["claims"])
         with st.expander(row["question"]):
-            show_answers(row["original_answer"], row["final_answer"])
+            show_answers(row["original_answer"], row["final_answer"], row["original_answer"] != row["final_answer"] or not flagged)
             when = row["created_at"][:16].replace("T", " ")
             st.caption(f"{when} UTC. Claims: {len(row['claims'])}. Flagged: {flagged}. {row['seconds']:.1f} s.")
 
