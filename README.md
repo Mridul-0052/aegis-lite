@@ -8,6 +8,8 @@ Checks an AI answer against documents, one factual claim at a time, and corrects
 
 The dashboard shows the original and corrected answers side by side, a status for every claim with the passages behind it, a history of your checks, and the test results below.
 
+**Project report:** [read it here](docs/report/PROJECT_REPORT.md), download the [PDF](docs/report/AEGIS-Lite-Project-Report.pdf), or start with the [one-page summary](docs/report/AEGIS-Lite-Executive-Summary.pdf).
+
 ## How it works
 
 1. **Answer.** A language model answers the question from memory (or you supply an answer).
@@ -179,6 +181,7 @@ models/       the trained changes to the claim checker
 evaluation/   data preparation, runner, scoring
 data/         documents and question splits
 supabase/     database table for the history
+docs/         screenshot and project report
 results/      saved runs
 api.py        FastAPI service
 app.py        Streamlit app: sidebar and navigation
