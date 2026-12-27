@@ -29,6 +29,19 @@ class FakeTable:
         self.inserted.append(row)
         return self
 
+    def select(self, columns):
+        return self
+
+    def eq(self, column, value):
+        self.filter = (column, value)
+        return self
+
+    def order(self, column, desc):
+        return self
+
+    def limit(self, n):
+        return self
+
     def execute(self):
         if self.error:
             raise self.error
@@ -51,11 +64,18 @@ RESULT = Verification(
 
 def test_saved_row_leaves_out_passage_text():
     table = FakeTable()
-    History(table).save(RESULT, "some-model")
+    History(table).save(RESULT, "some-model", "visitor-1")
     [row] = table.inserted
+    assert row["visitor"] == "visitor-1"
     assert row["seconds"] == 1.5 and row["cost_usd"] == 0.5 and row["model"] == "some-model"
     assert row["claims"][0]["evidence_id"] == "1"
     assert "passages" not in row["claims"][0]
+
+
+def test_visitors_only_get_their_own_checks():
+    table = FakeTable()
+    History(table).recent("visitor-1")
+    assert table.filter == ("visitor", "visitor-1")
 
 
 @pytest.mark.parametrize("error", [httpx.ConnectError("down"), APIError({"message": "denied"})])

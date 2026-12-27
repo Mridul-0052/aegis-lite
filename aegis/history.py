@@ -18,8 +18,9 @@ class History:
     def __init__(self, client: Any):
         self.client = client
 
-    def save(self, result: Verification, model: str) -> None:
+    def save(self, result: Verification, model: str, visitor: str | None = None) -> None:
         row = {
+            "visitor": visitor,
             "question": result.question,
             "original_answer": result.original_answer,
             "final_answer": result.final_answer,
@@ -33,8 +34,9 @@ class History:
         }
         self._run(self.client.table(TABLE).insert(row, returning="minimal"))
 
-    def recent(self, limit: int = 20) -> list[dict]:
-        query = self.client.table(TABLE).select("*").order("created_at", desc=True).limit(limit)
+    def recent(self, visitor: str, limit: int = 20) -> list[dict]:
+        """The latest checks of one visitor. Nobody is shown what others asked."""
+        query = self.client.table(TABLE).select("*").eq("visitor", visitor).order("created_at", desc=True).limit(limit)
         return self._run(query).data
 
     @staticmethod
