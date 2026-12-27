@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from aegis.config import Settings
 from aegis.history import History, HistoryError, build_history
 from aegis.llm import LLMError
-from aegis.pipeline import Aegis, add_usage
+from aegis.pipeline import TURN, Aegis, add_usage
 from aegis.schemas import Verification
 
 log = logging.getLogger("uvicorn.error")
@@ -42,6 +42,8 @@ def verify(
     aegis: Aegis = Depends(get_aegis),
     history: History | None = Depends(get_history),
 ) -> Verification:
+    if not TURN.acquire(timeout=Settings.from_env().max_wait_seconds):
+        raise HTTPException(status_code=503, detail="Busy with other checks. Try again in a minute.")
     try:
         if request.answer:
             result = aegis.verify(request.question, request.answer)
@@ -51,6 +53,8 @@ def verify(
             add_usage(result.usage, usage)
     except LLMError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+    finally:
+        TURN.release()
     if history:
         try:
             history.save(result, aegis.llm.name)

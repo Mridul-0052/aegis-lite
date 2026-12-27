@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from aegis.labeling import LLMLabeler
-from aegis.pipeline import Aegis
+from aegis.pipeline import TURN, Aegis
 from api import app, get_aegis
 
 from .conftest import ScriptedLLM
@@ -35,3 +35,10 @@ def test_bad_input_and_model_failure(retriever):
     api = client(retriever)
     assert api.post("/verify", json={"question": ""}).status_code == 422
     assert api.post("/verify", json={"question": "q", "answer": "a"}).status_code == 502
+
+
+def test_busy_server_says_so(retriever, monkeypatch):
+    monkeypatch.setenv("AEGIS_MAX_WAIT_SECONDS", "0.01")
+    with TURN:
+        response = client(retriever).post("/verify", json={"question": "When?", "answer": "In 1889."})
+    assert response.status_code == 503

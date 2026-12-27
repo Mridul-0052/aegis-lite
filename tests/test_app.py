@@ -1,7 +1,7 @@
 from streamlit.testing.v1 import AppTest
 
 from aegis.labeling import LLMLabeler
-from aegis.pipeline import Aegis
+from aegis.pipeline import TURN, Aegis
 
 from .conftest import ScriptedLLM
 
@@ -25,3 +25,12 @@ def test_page_checks_an_answer(monkeypatch, retriever):
     assert "It was completed in 1889." in [t.value for t in page.text]
     assert "1899. → It was completed in 1889." in page.expander[0].label
     assert "Contradicted" in page.expander[1].label
+
+
+def test_page_asks_to_wait_when_the_server_is_busy(monkeypatch):
+    monkeypatch.setenv("AEGIS_MAX_WAIT_SECONDS", "0.01")
+    page = AppTest.from_file("../app.py", default_timeout=30).run()
+    with TURN:
+        page.button[0].click().run()
+    assert not page.exception
+    assert "try again" in page.warning[0].value

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -14,6 +15,10 @@ from .llm import LLM, build_llm
 from .retrieval import Retriever, build_retriever
 from .schemas import CheckedClaim, Claim, Edit, Label, Passage, RejectedEdit, Usage, Verification
 from .text import split_sentences
+
+
+# The page and the API run one check at a time, so that a small server keeps up.
+TURN = threading.Lock()
 
 
 class Answer(BaseModel):
